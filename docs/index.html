@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klasör düzenleme önizlemesi — klasor-duzenle</title>
+<meta name="description" content="Dağınık bir klasörün türüne göre nasıl düzenleneceğini önizle.">
+<link rel="stylesheet" href="stil.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <h1>Klasörün nasıl düzenleneceğini gör</h1>
+  <p class="alt">Bir klasör seç (ör. İndirilenler); hangi dosyanın hangi alt klasöre gideceğini gösterir.
+    Bu sayfa <b>hiçbir dosyayı taşımaz ve hiçbir yere göndermez</b>, sadece dosya adlarını okur.</p>
+
+  <div class="kart">
+    <div class="satir">
+      <div><label for="klasor" class="etiket">Klasör seç</label><input id="klasor" type="file" webkitdirectory multiple></div>
+      <div style="flex:0 0 auto"><button id="ornek" type="button">Örnek klasörle dene</button></div>
+    </div>
+    <p id="ozet" class="sonuc" aria-live="polite"></p>
+    <table hidden id="tablo">
+      <thead><tr><th scope="col">Dosya</th><th scope="col">Gideceği yer</th></tr></thead>
+      <tbody id="plan"></tbody>
+    </table>
+  </div>
+
+  <div class="kart">
+    <span class="etiket">Gerçekten düzenlemek için</span>
+    <pre style="margin:0;white-space:pre-wrap">pip install git+https://github.com/westrox1337/klasor-duzenle
+klasor-duzenle "C:\Users\ben\Downloads"            # önizleme
+klasor-duzenle "C:\Users\ben\Downloads" --uygula   # taşı
+klasor-duzenle "C:\Users\ben\Downloads" --geri-al  # geri al</pre>
+  </div>
+
+  <footer>Kaynak kodu: <a href="https://github.com/westrox1337/klasor-duzenle">github.com/westrox1337/klasor-duzenle</a></footer>
+</main>
+
+<script src="klasor-duzenle.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ORNEK = ["fatura_kasim.pdf", "tatil (2).jpg", "IMG_2041.HEIC", "setup-7.2.exe", "sunum.pptx", "proje.zip",
+                 "notlar.txt", "sarki.mp3", "video.mp4", "rapor.docx", "veri.csv", "script.py", "indiriliyor.crdownload",
+                 "garip.xyz", "desktop.ini", "rapor (1).docx"];
+
+  function goster(dosyalar, mevcut) {
+    const plan = KlasorDuzenle.planYap(dosyalar, mevcut), sayac = {};
+    $("plan").textContent = "";
+    for (const [ad, hedef] of plan) {
+      sayac[hedef.split("/")[0]] = (sayac[hedef.split("/")[0]] || 0) + 1;
+      const tr = $("plan").insertRow();
+      tr.insertCell().textContent = ad;
+      tr.insertCell().textContent = hedef;
+    }
+    $("tablo").hidden = plan.length === 0;
+    const atlanan = dosyalar.length - plan.length;
+    $("ozet").textContent = plan.length
+      ? plan.length + " dosya taşınır: " + Object.entries(sayac).sort((a, b) => b[1] - a[1]).map(([k, n]) => k + " " + n).join(", ") +
+        (atlanan ? ". " + atlanan + " dosyaya dokunulmaz (gizli, inmekte olan ya da sistem dosyası)." : ".")
+      : "Taşınacak dosya yok.";
+  }
+
+  $("klasor").addEventListener("change", () => {
+    const dosyalar = [], mevcut = {};
+    for (const f of $("klasor").files) {
+      const p = f.webkitRelativePath.split("/");  // "Klasör/ad" ya da "Klasör/Alt/ad"
+      if (p.length === 2) dosyalar.push(p[1]);
+      else if (p.length === 3) (mevcut[p[1]] ||= []).push(p[2]);  // alt klasördeki adlar: çakışma için
+    }
+    goster(dosyalar, mevcut);
+  });
+  $("ornek").addEventListener("click", () => goster(ORNEK, { Belgeler: ["sunum.pptx"] }));
+</script>
+</body>
+</html>

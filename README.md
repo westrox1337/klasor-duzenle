@@ -4,6 +4,8 @@ Dağınık bir klasörü (İndirilenler, Masaüstü...) dosya türüne göre alt
 `Resimler`, `Videolar`, `Muzik`, `Belgeler`, `Arsivler`, `Programlar`, `Kod`, `Diger`.
 Bağımlılık yok.
 
+**Tarayıcıda önizle (dosya taşımaz):** https://westrox1337.github.io/klasor-duzenle/
+
 ## Güvenli
 
 - **Varsayılan önizlemedir.** Ne yapacağını gösterir, hiçbir şeyi taşımaz. Taşımak için `--uygula`.
